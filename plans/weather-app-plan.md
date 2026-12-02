@@ -32,3 +32,16 @@ representam o mesmo dia.
 
 A cobertura de F2 permanece nos testes existentes de serviço, componente e
 E2E para detectar regressão do clima atual.
+
+### Feedback da execução de T9
+
+O build apontou fixtures `WeatherData` sem `daily` em
+`src/components/WeatherCard.test.tsx` e `src/hooks/useWeather.test.ts` depois
+que o contrato do domínio passou a exigir a previsão diária. A decisão é manter
+`daily` obrigatório e completar esses fixtures com dados determinísticos de
+sete dias; não é necessário alterar a UI nem o E2E para resolver essa
+incompatibilidade de tipos.
+
+A validação SDD completa passou pela referência de F5 no teste de componente,
+mas agora aponta `e2e/search.spec.ts` sem referência a `CA5.1`. A cobertura E2E
+de F5 pertence a T11 e permanece fora do escopo de T9.
