@@ -18,4 +18,4 @@
 
 ## Resumo
 
-A mudança não está pronta para PR: preserve o plano da baseline e atualize o estado de T9/T10. Serviço, componente, suíte Vitest (23 testes), build, Biome focado e validação SDD completa passaram. O E2E não foi validado: os cinco cenários falharam antes das asserções porque Chromium não carregou `libnspr4.so`. `pnpm lint` passou no Step 8, mas não foi repetido após T10/T11. Não há evidência de falha funcional no E2E, pois os cenários não iniciaram.
+A PR #3 foi mesclada, mas os dois achados P2 permanecem pendentes: preservar o plano da baseline e atualizar os estados de T9/T10. Serviço, componente, suíte Vitest (23 testes), build, Biome focado e validação SDD completa passaram. O E2E não foi validado: os cinco cenários falharam antes das asserções porque Chromium não carregou `libnspr4.so`; o deploy também falhou em `configure-pages`. `pnpm lint` passou no Step 8, mas não foi repetido após T10/T11. Não há evidência de falha funcional no E2E, pois os cenários não iniciaram.
