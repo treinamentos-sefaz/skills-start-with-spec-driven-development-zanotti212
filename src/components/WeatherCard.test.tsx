@@ -1,5 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { getWmoDescription, getWmoEmoji } from "../lib/wmo";
 import type { WeatherData } from "../types/weather";
 import { WeatherCard } from "./WeatherCard";
 
@@ -20,6 +21,20 @@ const weather: WeatherData = {
     wind_speed_10m: 10,
     relative_humidity_2m: 62,
   },
+  daily: {
+    time: [
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-05",
+      "2026-12-06",
+      "2026-12-07",
+      "2026-12-08",
+    ],
+    temperature_2m_max: [21, 22, 23, 24, 25, 26, 27],
+    temperature_2m_min: [11, 12, 13, 14, 15, 16, 17],
+    weather_code: [0, 1, 2, 3, 45, 61, 95],
+  },
 };
 
 describe("WeatherCard", () => {
@@ -32,5 +47,33 @@ describe("WeatherCard", () => {
     expect(card).toHaveTextContent("Principalmente limpo");
     expect(card).toHaveTextContent("Vento: 10 km/h");
     expect(card).toHaveTextContent("Umidade: 62%");
+  });
+
+  it("CA5.1-CA5.3: apresenta sete dias com temperaturas e condição WMO", () => {
+    render(<WeatherCard data={weather} />);
+
+    const forecast = screen.getByRole("region", {
+      name: "Previsão de 7 dias para São Paulo",
+    });
+    const days = within(forecast).getAllByRole("listitem");
+
+    expect(days).toHaveLength(7);
+
+    days.forEach((day, index) => {
+      const date = weather.daily.time[index];
+      const weatherCode = weather.daily.weather_code[index];
+      const condition = getWmoDescription(weatherCode);
+
+      expect(day.querySelector("time")?.getAttribute("datetime")).toBe(date);
+      expect(day).toHaveTextContent(
+        `Máx. ${weather.daily.temperature_2m_max[index]}°C`,
+      );
+      expect(day).toHaveTextContent(
+        `Mín. ${weather.daily.temperature_2m_min[index]}°C`,
+      );
+      expect(
+        within(day).getByRole("img", { name: condition }),
+      ).toHaveTextContent(getWmoEmoji(weatherCode));
+    });
   });
 });
