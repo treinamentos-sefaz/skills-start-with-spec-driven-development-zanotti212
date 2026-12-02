@@ -1,5 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { getWmoDescription, getWmoEmoji } from "../lib/wmo";
 import type { WeatherData } from "../types/weather";
 import { WeatherCard } from "./WeatherCard";
 
@@ -37,7 +38,7 @@ const weather: WeatherData = {
 };
 
 describe("WeatherCard", () => {
-  it("CA2.1-CA2.4, CA5.1-CA5.3: preserva o clima atual com dados diários", () => {
+  it("CA2.1-CA2.4: apresenta os dados observáveis do clima atual", () => {
     render(<WeatherCard data={weather} />);
 
     const card = screen.getByLabelText("Clima atual para São Paulo");
@@ -46,5 +47,33 @@ describe("WeatherCard", () => {
     expect(card).toHaveTextContent("Principalmente limpo");
     expect(card).toHaveTextContent("Vento: 10 km/h");
     expect(card).toHaveTextContent("Umidade: 62%");
+  });
+
+  it("CA5.1-CA5.3: apresenta sete dias com temperaturas e condição WMO", () => {
+    render(<WeatherCard data={weather} />);
+
+    const forecast = screen.getByRole("region", {
+      name: "Previsão de 7 dias para São Paulo",
+    });
+    const days = within(forecast).getAllByRole("listitem");
+
+    expect(days).toHaveLength(7);
+
+    days.forEach((day, index) => {
+      const date = weather.daily.time[index];
+      const weatherCode = weather.daily.weather_code[index];
+      const condition = getWmoDescription(weatherCode);
+
+      expect(day.querySelector("time")?.getAttribute("datetime")).toBe(date);
+      expect(day).toHaveTextContent(
+        `Máx. ${weather.daily.temperature_2m_max[index]}°C`,
+      );
+      expect(day).toHaveTextContent(
+        `Mín. ${weather.daily.temperature_2m_min[index]}°C`,
+      );
+      expect(
+        within(day).getByRole("img", { name: condition }),
+      ).toHaveTextContent(getWmoEmoji(weatherCode));
+    });
   });
 });
